@@ -38,10 +38,14 @@ def value_dp(items, capacity, total):
 
 
 def subsets(items, capacity):
-    states = [(0, 0)]
+    states = {0: 0}
     for weight, value in items:
-        states += [(w + weight, v + value) for w, v in states if w + weight <= capacity]
-    return states
+        # The shifted states have distinct weights. Read the previous layer
+        # before merging so each item can be selected at most once.
+        additions = {w + weight: v + value for w, v in states.items()
+                     if w + weight <= capacity and v + value > states.get(w + weight, -1)}
+        states.update(additions)
+    return states.items()
 
 
 def meet_in_middle(items, capacity):
