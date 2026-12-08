@@ -16,13 +16,19 @@ def capacity_dp(items, capacity):
             buckets.setdefault(weight, []).append(value)
         items = [(weight, value) for weight, values in buckets.items()
                  for value in sorted(values, reverse=True)[:capacity // weight]]
-    best = [0] * (capacity + 1)
+    best = [0]
+    reached = 0
     for weight, value in items:
-        for limit in range(capacity, weight - 1, -1):
+        if reached < capacity:
+            extension = min(weight, capacity - reached)
+            # Before taking this item, extra capacity has the old maximum value.
+            best.extend([best[-1]] * extension)
+            reached += extension
+        for limit in range(reached, weight - 1, -1):
             candidate = best[limit - weight] + value
             if candidate > best[limit]:
                 best[limit] = candidate
-    return best[capacity]
+    return best[-1]
 
 
 def value_dp(items, capacity, total):
