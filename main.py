@@ -3,8 +3,13 @@ from bisect import bisect_right
 
 
 def capacity_dp(items, capacity):
-    # At most capacity // weight copies of a given weight can fit.
-    # Keep the most valuable ones before updating any DP cells.
+    """DP over weight, after discarding dominated copies in dense batches.
+
+    Every feasible selection uses at most capacity // weight copies of that
+    weight. Exchanging them for the same number of highest-value copies
+    preserves weight and can only increase value. Skipping the sort on sparse
+    batches avoids paying for grouping when few copies are likely to drop.
+    """
     if len(items) > capacity:
         buckets = {}
         for weight, value in items:
