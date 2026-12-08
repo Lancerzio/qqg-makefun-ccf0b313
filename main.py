@@ -18,10 +18,10 @@ def capacity_dp(items, capacity):
                  for value in sorted(values, reverse=True)[:capacity // weight]]
     best = [0] * (capacity + 1)
     for weight, value in items:
-        for limit in range(capacity, weight - 1, -1):
-            candidate = best[limit - weight] + value
-            if candidate > best[limit]:
-                best[limit] = candidate
+        # Both slices describe the previous row, so an item is used at most once.
+        best[weight:] = [added if added > old else old
+                         for old, previous in zip(best[weight:], best[:-weight])
+                         for added in (previous + value,)]
     return best[capacity]
 
 
