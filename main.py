@@ -3,6 +3,14 @@ from bisect import bisect_right
 
 
 def capacity_dp(items, capacity):
+    # At most capacity // weight copies of a given weight can fit.
+    # Keep the most valuable ones before updating any DP cells.
+    if len(items) > capacity:
+        buckets = {}
+        for weight, value in items:
+            buckets.setdefault(weight, []).append(value)
+        items = [(weight, value) for weight, values in buckets.items()
+                 for value in sorted(values, reverse=True)[:capacity // weight]]
     best = [0] * (capacity + 1)
     for weight, value in items:
         for limit in range(capacity, weight - 1, -1):
